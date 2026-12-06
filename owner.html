@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Portal — Marketing Mayhem × Jammie.AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --off-white: #F7F3EA;
+      --warm-cream: #FFFDF8;
+      --charcoal: #1A1716;
+      --crimson: #B91C24;
+      --amber: #F29F24;
+      --green: #16A34A;
+      --muted: rgba(26, 23, 22, 0.68);
+      --border: 2.5px solid #1A1716;
+      --shadow: 4px 4px 0 #1A1716;
+      --font-display: 'Fredoka', 'Rubik', system-ui, sans-serif;
+      --font-ui: 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--off-white);
+      background-image: radial-gradient(rgba(26, 23, 22, 0.08) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--charcoal);
+      font-family: var(--font-ui);
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--warm-cream);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: 14px 20px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--crimson);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--charcoal);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--charcoal);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pill.verified {
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2.5px solid var(--charcoal);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      background: #fff;
+      color: var(--charcoal);
+      box-shadow: 3px 3px 0 var(--charcoal);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--charcoal);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--charcoal);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--crimson);
+      color: #fff;
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: var(--charcoal);
+    }
+
+    .btn-danger {
+      background: #FEE2E2;
+      color: #991B1B;
+      padding: 6px 10px;
+      font-size: 12px;
+      box-shadow: 2px 2px 0 var(--charcoal);
+    }
+
+    .card {
+      background: var(--warm-cream);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .auth-wrap {
+      max-width: 480px;
+      margin: 36px auto;
+    }
+
+    .auth-wrap h2 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 26px;
+    }
+
+    .sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 2px solid var(--charcoal);
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--charcoal);
+      color: #fff;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      border: 2.5px solid var(--charcoal);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-family: var(--font-ui);
+      font-weight: 600;
+      background: #fff;
+      color: var(--charcoal);
+    }
+
+    .input:focus {
+      outline: 3px solid rgba(185, 28, 36, 0.25);
+    }
+
+    .status-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--charcoal);
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 12px;
+      line-height: 1.45;
+    }
+
+    .status-box.error {
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+
+    .status-box.ok {
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .status-box.info {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--warm-cream);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--charcoal);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .search-input {
+      max-width: 320px;
+      min-width: 220px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 2px solid var(--charcoal);
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1.5px solid rgba(26, 23, 22, 0.12);
+      white-space: nowrap;
+    }
+
+    th {
+      background: #F3EDE0;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .code-tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #FEF3C7;
+      border: 1.5px solid var(--charcoal);
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .badge-yes {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #DCFCE7;
+      color: #166534;
+      font-weight: 800;
+      font-size: 11px;
+    }
+
+    .badge-no {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #F3F4F6;
+      color: #4B5563;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .owner-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">OWNER ONLY</span>
+        <div>
+          <h1>Marketing Mayhem × Jammie.AI</h1>
+          <div style="font-size:12px; color:var(--muted); font-weight:700;">Private Waitlist, Referral &amp; Game Data Vault</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="session-pill" class="pill hidden"></span>
+        <a href="/" class="btn">← Back to Game</a>
+        <button id="btn-refresh" class="btn hidden" type="button">Refresh Data</button>
+        <button id="btn-export-csv" class="btn btn-amber hidden" type="button">Export CSV</button>
+        <button id="btn-signout" class="btn hidden" type="button">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- 1. EMAIL AUTHENTICATION SCREEN -->
+    <section id="auth-section" class="card auth-wrap">
+      <h2>Owner Email Sign-In</h2>
+      <p class="sub">
+        Public visitors using the game link cannot view submitted user data. Authenticate with your verified Owner Email ID to unlock the dashboard.
+      </p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" type="button" data-auth-tab="otp">Email Code / Magic Link</button>
+        <button class="tab-btn" type="button" data-auth-tab="password">Email + Password</button>
+      </div>
+
+      <!-- Passwordless Email OTP / Magic Link -->
+      <div id="auth-tab-otp">
+        <form id="form-otp-send">
+          <div class="field">
+            <label for="otp-email">Owner Email ID</label>
+            <input id="otp-email" class="input" type="email" required placeholder="owner@yourbrand.com" autocomplete="email" />
+          </div>
+          <button id="btn-send-otp" class="btn btn-primary" type="submit" style="width:100%;">
+            Send 6-Digit Code / Magic Link to Email
+          </button>
+        </form>
+
+        <form id="form-otp-verify" class="hidden" style="margin-top:16px;">
+          <div class="field">
+            <label for="otp-token">6-Digit Verification Code from Email</label>
+            <input id="otp-token" class="input" type="text" inputmode="numeric" maxlength="10" placeholder="123456" autocomplete="one-time-code" />
+          </div>
+          <button id="btn-verify-otp" class="btn btn-amber" type="submit" style="width:100%;">
+            Verify Email &amp; Unlock Portal
+          </button>
+        </form>
+      </div>
+
+      <!-- Email + Password -->
+      <div id="auth-tab-password" class="hidden">
+        <form id="form-password">
+          <div class="field">
+            <label for="pw-email">Owner Email ID</label>
+            <input id="pw-email" class="input" type="email" required placeholder="owner@yourbrand.com" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="pw-password">Password</label>
+            <input id="pw-password" class="input" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="current-password" />
+          </div>
+          <div class="row-actions">
+            <button id="btn-pw-signin" class="btn btn-primary" type="submit" style="flex:1;">Sign In</button>
+            <button id="btn-pw-signup" class="btn" type="button" style="flex:1;">Create Account</button>
+          </div>
+          <button id="btn-resend-confirm" class="btn hidden" type="button" style="width:100%; margin-top:10px;">
+            Resend Email Confirmation
+          </button>
+        </form>
+      </div>
+
+      <div id="auth-status" class="status-box hidden"></div>
+    </section>
+
+    <!-- 2. NON-OWNER ACCESS DENIED + OWNER CLAIM SCREEN -->
+    <section id="claim-section" class="card auth-wrap hidden">
+      <h2>Owner Verification Required</h2>
+      <p class="sub">
+        You are signed in as <strong id="claim-email-label"></strong>, which is not yet authorized as a site owner. Regular users cannot view stored waitlist or player data.
+      </p>
+
+      <div id="unverified-email-warning" class="status-box info hidden" style="margin-bottom:16px;">
+        Your email address is not confirmed yet. Check your inbox and confirm your email first, then click "Check Status Again".
+      </div>
+
+      <form id="form-claim-owner">
+        <div class="field">
+          <label for="owner-setup-key">Owner Access Key</label>
+          <input id="owner-setup-key" class="input" type="password" required placeholder="Enter Owner Access Key" />
+        </div>
+        <div class="row-actions">
+          <button id="btn-claim-owner" class="btn btn-primary" type="submit" style="flex:1;">
+            Verify &amp; Claim Owner Access
+          </button>
+          <button id="btn-recheck-owner" class="btn" type="button">Check Again</button>
+        </div>
+      </form>
+      <div id="claim-status" class="status-box hidden"></div>
+    </section>
+
+    <!-- 3. OWNER-ONLY DASHBOARD -->
+    <main id="dashboard-section" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Waitlist Signups</div>
+          <div class="kpi-value" id="kpi-signups">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Verified Referrals</div>
+          <div class="kpi-value" id="kpi-referrals">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Game Runs Recorded</div>
+          <div class="kpi-value" id="kpi-runs">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Active MP Rooms</div>
+          <div class="kpi-value" id="kpi-rooms">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" type="button" data-dash-tab="signups">Waitlist &amp; User Data</button>
+          <button class="tab-btn" type="button" data-dash-tab="runs">Game Runs</button>
+          <button class="tab-btn" type="button" data-dash-tab="rooms">Multiplayer Rooms</button>
+          <button class="tab-btn" type="button" data-dash-tab="access">Owner Access</button>
+        </div>
+
+        <!-- Signups Tab -->
+        <div id="dash-tab-signups">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input id="signup-search" class="input search-input" type="search" placeholder="Search name, email, ref code..." />
+              <select id="signup-filter" class="input" style="width:auto;">
+                <option value="all">All Signups</option>
+                <option value="referred">Referred Users Only</option>
+                <option value="completed">Completed Challenge</option>
+              </select>
+            </div>
+            <span id="signups-count-label" style="font-size:13px; font-weight:700; color:var(--muted);"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email ID</th>
+                  <th>Referral Code</th>
+                  <th>Referred By</th>
+                  <th>Verified Refs</th>
+                  <th>Solo Score</th>
+                  <th>Challenge</th>
+                  <th>Device ID</th>
+                  <th>Signed Up</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="signups-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Runs Tab -->
+        <div id="dash-tab-runs" class="hidden">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mode</th>
+                  <th>Player</th>
+                  <th>Brand</th>
+                  <th>Room</th>
+                  <th>Score</th>
+                  <th>Catches</th>
+                  <th>MRR</th>
+                  <th>Rank</th>
+                  <th>Played At</th>
+                </tr>
+              </thead>
+              <tbody id="runs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Rooms Tab -->
+        <div id="dash-tab-rooms" class="hidden">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Room Code</th>
+                  <th>Status</th>
+                  <th>Host ID</th>
+                  <th>Players</th>
+                  <th>Updated</th>
+                </tr>
+              </thead>
+              <tbody id="rooms-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Owner Access Management Tab -->
+        <div id="dash-tab-access" class="hidden">
+          <div class="owner-grid">
+            <div>
+              <h3 style="margin-top:0;">Authorized Owners</h3>
+              <div class="table-wrap" style="margin-bottom:14px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Owner Email</th>
+                      <th>Added By</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="owners-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h3 style="margin-top:0;">Add Co-Owner Email</h3>
+              <form id="form-add-owner" style="margin-bottom:18px;">
+                <div class="field">
+                  <label for="new-owner-email">Co-Owner Email ID</label>
+                  <input id="new-owner-email" class="input" type="email" required placeholder="partner@brand.com" />
+                </div>
+                <button class="btn btn-primary" type="submit">Authorize Email</button>
+              </form>
+
+              <h3>Rotate Owner Access Key</h3>
+              <form id="form-rotate-key">
+                <div class="field">
+                  <label for="new-access-key">New Access Key (min 8 chars)</label>
+                  <input id="new-access-key" class="input" type="password" required minlength="8" placeholder="New secret owner key" />
+                </div>
+                <button class="btn btn-amber" type="submit">Update Access Key</button>
+              </form>
+              <div id="access-status" class="status-box hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { getSupabaseClient } from './supabaseClient.js';
+
+    const authSection = document.getElementById('auth-section');
+    const claimSection = document.getElementById('claim-section');
+    const dashboardSection = document.getElementById('dashboard-section');
+
+    const sessionPill = document.getElementById('session-pill');
+    const btnRefresh = document.getElementById('btn-refresh');
+    const btnExportCsv = document.getElementById('btn-export-csv');
+    const btnSignout = document.getElementById('btn-signout');
+
+    const authStatus = document.getElementById('auth-status');
+    const claimStatus = document.getElementById('claim-status');
+    const accessStatus = document.getElementById('access-status');
+
+    let supabase = null;
+    let currentDashboard = { signups: [], runs: [], rooms: [], owners: [] };
+    let currentUserEmail = '';
+
+    function showBox(el, text, kind = 'info') {
+      el.textContent = text;
+      el.className = `status-box ${kind}`;
+      el.classList.remove('hidden');
+    }
+
+    function hideBox(el) {
+      el.classList.add('hidden');
+      el.textContent = '';
+    }
+
+    function esc(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleString();
+      } catch {
+        return String(iso);
+      }
+    }
+
+    // Tab switches
+    document.querySelectorAll('[data-auth-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.authTab;
+        document.querySelectorAll('[data-auth-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+        document.getElementById('auth-tab-otp').classList.toggle('hidden', target !== 'otp');
+        document.getElementById('auth-tab-password').classList.toggle('hidden', target !== 'password');
+        hideBox(authStatus);
+      });
+    });
+
+    document.querySelectorAll('[data-dash-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.dashTab;
+        document.querySelectorAll('[data-dash-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+        ['signups', 'runs', 'rooms', 'access'].forEach((t) => {
+          document.getElementById(`dash-tab-${t}`).classList.toggle('hidden', t !== target);
+        });
+      });
+    });
+
+    function renderSignupsTable() {
+      const q = (document.getElementById('signup-search').value || '').trim().toLowerCase();
+      const filter = document.getElementById('signup-filter').value;
+      const rows = (currentDashboard.signups || []).filter((s) => {
+        if (filter === 'referred' && !s.referred_by) return false;
+        if (filter === 'completed' && !s.completed_challenge) return false;
+        if (!q) return true;
+        return (
+          String(s.name || '').toLowerCase().includes(q) ||
+          String(s.email || '').toLowerCase().includes(q) ||
+          String(s.referral_code || '').toLowerCase().includes(q) ||
+          String(s.referred_by || '').toLowerCase().includes(q)
+        );
+      });
+
+      document.getElementById('signups-count-label').textContent = `Showing ${rows.length} of ${(currentDashboard.signups || []).length} entries`;
+
+      const tbody = document.getElementById('signups-tbody');
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:24px;">No waitlist records match this filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map((s) => `
+        <tr>
+          <td><strong>${esc(s.name)}</strong></td>
+          <td>${esc(s.email)}</td>
+          <td><span class="code-tag">${esc(s.referral_code)}</span></td>
+          <td>${s.referred_by ? `<span class="code-tag">${esc(s.referred_by)}</span>` : '—'}</td>
+          <td><strong>${Number(s.verified_count || 0)}</strong></td>
+          <td>${Number(s.solo_score || 0)}</td>
+          <td>${s.completed_challenge ? '<span class="badge-yes">COMPLETED</span>' : '<span class="badge-no">PENDING</span>'}</td>
+          <td>${esc(s.device_id || '—')}</td>
+          <td>${esc(fmtDate(s.created_at))}</td>
+          <td><button class="btn btn-danger" type="button" data-delete-signup="${Number(s.id)}">Delete</button></td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('[data-delete-signup]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = Number(btn.dataset.deleteSignup);
+          if (!id || !confirm('Delete this waitlist entry?')) return;
+          const { error } = await supabase.from('waitlist_signups').delete().eq('id', id);
+          if (error) {
+            alert(error.message);
+            return;
+          }
+          await loadDashboardData();
+        });
+      });
+    }
+
+    function renderRunsTable() {
+      const rows = currentDashboard.runs || [];
+      const tbody = document.getElementById('runs-tbody');
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:24px;">No game runs recorded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((r) => `
+        <tr>
+          <td><span class="code-tag">${esc(String(r.mode || '').toUpperCase())}</span></td>
+          <td><strong>${esc(r.player_name)}</strong></td>
+          <td>${esc(r.brand_name || '—')}</td>
+          <td>${esc(r.room_code || '—')}</td>
+          <td><strong>${Number(r.score || 0)}</strong></td>
+          <td>${Number(r.catches || 0)}</td>
+          <td>$${Number(r.mrr || 0).toLocaleString()}</td>
+          <td>${r.rank ? `#${Number(r.rank)}` : '—'}</td>
+          <td>${esc(fmtDate(r.created_at))}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderRoomsTable() {
+      const rows = currentDashboard.rooms || [];
+      const tbody = document.getElementById('rooms-tbody');
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:24px;">No active multiplayer rooms right now.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((rm) => {
+        const names = Array.isArray(rm.players) ? rm.players.map((p) => p.name).join(', ') : '';
+        return `
+          <tr>
+            <td><span class="code-tag">${esc(rm.code)}</span></td>
+            <td><strong>${esc(rm.status)}</strong></td>
+            <td>${esc(rm.host_id)}</td>
+            <td>${esc(names || '0 players')}</td>
+            <td>${esc(fmtDate(rm.updated_at))}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderOwnersTable() {
+      const rows = currentDashboard.owners || [];
+      const tbody = document.getElementById('owners-tbody');
+      tbody.innerHTML = rows.map((ow) => `
+        <tr>
+          <td><strong>${esc(ow.email)}</strong></td>
+          <td>${esc(ow.added_by || 'system')}</td>
+          <td>
+            ${ow.email.toLowerCase() === currentUserEmail.toLowerCase()
+              ? '<span class="badge-yes">YOU</span>'
+              : `<button class="btn btn-danger" type="button" data-remove-owner="${esc(ow.email)}">Revoke</button>`}
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('[data-remove-owner]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const email = btn.dataset.removeOwner;
+          const { data, error } = await supabase.rpc('manage_app_owner', { p_action: 'remove', p_email: email });
+          if (error || !data?.ok) {
+            showBox(accessStatus, error?.message || data?.error || 'Could not remove owner.', 'error');
+            return;
+          }
+          showBox(accessStatus, `Removed owner access for ${email}.`, 'ok');
+          await loadDashboardData();
+        });
+      });
+    }
+
+    async function loadDashboardData() {
+      const { data, error } = await supabase.rpc('get_owner_dashboard_data');
+      if (error || !data?.ok) {
+        showBox(claimStatus, error?.message || data?.error || 'Unable to load owner dashboard.', 'error');
+        return;
+      }
+
+      currentDashboard = data;
+      document.getElementById('kpi-signups').textContent = String(data.summary?.totalSignups ?? 0);
+      document.getElementById('kpi-referrals').textContent = String(data.summary?.verifiedReferrals ?? 0);
+      document.getElementById('kpi-runs').textContent = String(data.summary?.totalRuns ?? 0);
+      document.getElementById('kpi-rooms').textContent = String(data.summary?.activeRooms ?? 0);
+
+      renderSignupsTable();
+      renderRunsTable();
+      renderRoomsTable();
+      renderOwnersTable();
+    }
+
+    async function syncAuthState() {
+      const { data: { session } } = await supabase.auth.getSession();
+
+      if (!session) {
+        currentUserEmail = '';
+        authSection.classList.remove('hidden');
+        claimSection.classList.add('hidden');
+        dashboardSection.classList.add('hidden');
+        sessionPill.classList.add('hidden');
+        btnRefresh.classList.add('hidden');
+        btnExportCsv.classList.add('hidden');
+        btnSignout.classList.add('hidden');
+        return;
+      }
+
+      btnSignout.classList.remove('hidden');
+      const { data: status, error } = await supabase.rpc('get_owner_status');
+      if (error) {
+        showBox(authStatus, error.message, 'error');
+        return;
+      }
+
+      currentUserEmail = status?.email || session.user?.email || '';
+      sessionPill.textContent = currentUserEmail;
+      sessionPill.classList.remove('hidden');
+      sessionPill.classList.toggle('verified', Boolean(status?.isOwner));
+
+      if (status?.isOwner) {
+        authSection.classList.add('hidden');
+        claimSection.classList.add('hidden');
+        dashboardSection.classList.remove('hidden');
+        btnRefresh.classList.remove('hidden');
+        btnExportCsv.classList.remove('hidden');
+        await loadDashboardData();
+      } else {
+        authSection.classList.add('hidden');
+        dashboardSection.classList.add('hidden');
+        claimSection.classList.remove('hidden');
+        btnRefresh.classList.add('hidden');
+        btnExportCsv.classList.add('hidden');
+        document.getElementById('claim-email-label').textContent = currentUserEmail || 'unknown email';
+        document.getElementById('unverified-email-warning').classList.toggle('hidden', Boolean(status?.emailVerified));
+      }
+    }
+
+    // Event bindings
+    document.getElementById('form-otp-send').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideBox(authStatus);
+      const email = document.getElementById('otp-email').value.trim();
+      const btn = document.getElementById('btn-send-otp');
+      btn.disabled = true;
+      try {
+        const { error } = await supabase.auth.signInWithOtp({
+          email,
+          options: {
+            emailRedirectTo: `${window.location.origin}${window.location.pathname}`
+          }
+        });
+        if (error) throw error;
+        document.getElementById('form-otp-verify').classList.remove('hidden');
+        showBox(authStatus, `Sent login email to ${email}. Enter the 6-digit code above or click the Magic Link in your inbox.`, 'ok');
+      } catch (err) {
+        showBox(authStatus, err.message || 'Failed to send verification email.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('form-otp-verify').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideBox(authStatus);
+      const email = document.getElementById('otp-email').value.trim();
+      const token = document.getElementById('otp-token').value.trim();
+      if (!token) {
+        showBox(authStatus, 'Enter the code from your email.', 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-verify-otp');
+      btn.disabled = true;
+      try {
+        const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) throw error;
+        await syncAuthState();
+      } catch (err) {
+        showBox(authStatus, err.message || 'Invalid or expired code.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('form-password').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideBox(authStatus);
+      const email = document.getElementById('pw-email').value.trim();
+      const password = document.getElementById('pw-password').value;
+      const btn = document.getElementById('btn-pw-signin');
+      btn.disabled = true;
+      try {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+          if (String(error.message || '').toLowerCase().includes('confirm')) {
+            document.getElementById('btn-resend-confirm').classList.remove('hidden');
+          }
+          throw error;
+        }
+        await syncAuthState();
+      } catch (err) {
+        showBox(authStatus, err.message || 'Sign in failed.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btn-pw-signup').addEventListener('click', async () => {
+      hideBox(authStatus);
+      const email = document.getElementById('pw-email').value.trim();
+      const password = document.getElementById('pw-password').value;
+      if (!email || password.length < 6) {
+        showBox(authStatus, 'Enter a valid email and a password of at least 6 characters.', 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-pw-signup');
+      btn.disabled = true;
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}${window.location.pathname}`
+          }
+        });
+        if (error) throw error;
+        if (data?.session) {
+          await syncAuthState();
+        } else {
+          document.getElementById('btn-resend-confirm').classList.remove('hidden');
+          showBox(authStatus, `Confirmation email sent to ${email}. Confirm your email, then sign in.`, 'ok');
+        }
+      } catch (err) {
+        showBox(authStatus, err.message || 'Account creation failed.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btn-resend-confirm').addEventListener('click', async () => {
+      const email = document.getElementById('pw-email').value.trim();
+      if (!email) return;
+      const { error } = await supabase.auth.resend({ type: 'signup', email });
+      if (error) showBox(authStatus, error.message, 'error');
+      else showBox(authStatus, `Confirmation email resent to ${email}.`, 'ok');
+    });
+
+    document.getElementById('form-claim-owner').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideBox(claimStatus);
+      const key = document.getElementById('owner-setup-key').value;
+      const btn = document.getElementById('btn-claim-owner');
+      btn.disabled = true;
+      try {
+        const { data, error } = await supabase.rpc('claim_owner_access', { p_setup_key: key });
+        if (error) throw error;
+        if (!data?.ok) {
+          showBox(claimStatus, data?.error || 'Could not claim owner access.', 'error');
+          return;
+        }
+        await syncAuthState();
+      } catch (err) {
+        showBox(claimStatus, err.message || 'Verification failed.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btn-recheck-owner').addEventListener('click', syncAuthState);
+    btnRefresh.addEventListener('click', loadDashboardData);
+    btnSignout.addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      await syncAuthState();
+    });
+
+    document.getElementById('signup-search').addEventListener('input', renderSignupsTable);
+    document.getElementById('signup-filter').addEventListener('change', renderSignupsTable);
+
+    btnExportCsv.addEventListener('click', () => {
+      const rows = currentDashboard.signups || [];
+      const headers = ['id', 'name', 'email', 'referral_code', 'referred_by', 'verified_count', 'solo_score', 'completed_challenge', 'device_id', 'created_at'];
+      const csvLines = [
+        headers.join(','),
+        ...rows.map((r) => headers.map((h) => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
+      ];
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jammie-waitlist-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('form-add-owner').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideBox(accessStatus);
+      const email = document.getElementById('new-owner-email').value.trim();
+      const { data, error } = await supabase.rpc('manage_app_owner', { p_action: 'add', p_email: email });
+      if (error || !data?.ok) {
+        showBox(accessStatus, error?.message || data?.error || 'Failed to add owner.', 'error');
+        return;
+      }
+      document.getElementById('new-owner-email').value = '';
+      showBox(accessStatus, `Authorized ${data.email} as an owner.`, 'ok');
+      await loadDashboardData();
+    });
+
+    document.getElementById('form-rotate-key').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideBox(accessStatus);
+      const newKey = document.getElementById('new-access-key').value;
+      const { data, error } = await supabase.rpc('manage_app_owner', { p_action: 'rotate_key', p_new_key: newKey });
+      if (error || !data?.ok) {
+        showBox(accessStatus, error?.message || data?.error || 'Failed to update access key.', 'error');
+        return;
+      }
+      document.getElementById('new-access-key').value = '';
+      showBox(accessStatus, 'Owner Access Key updated.', 'ok');
+    });
+
+    // Boot
+    try {
+      supabase = await getSupabaseClient();
+      supabase.auth.onAuthStateChange(() => {
+        syncAuthState().catch(() => {});
+      });
+      await syncAuthState();
+    } catch (err) {
+      showBox(authStatus, err.message || 'Could not initialize Supabase Auth.', 'error');
+    }
+  </script>
+</body>
+</html>

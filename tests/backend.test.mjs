@@ -6,6 +6,7 @@ import path from 'node:path';
 import { EventEmitter } from 'node:events';
 import { Readable } from 'node:stream';
 import { WaitlistStore } from '../backend/waitlistStore.js';
+import { SupabaseWaitlistStore } from '../backend/supabaseStore.js';
 import { MultiplayerRoomManager } from '../backend/mpRooms.js';
 import { createAppServer } from '../server.js';
 
@@ -145,6 +146,40 @@ test('HTTP server serves index.html with initial PLAY MULTIPLAYER button and liv
     const health = JSON.parse(healthRes.text);
     assert.equal(health.ok, true);
     assert.equal(health.waitlistCount, 1);
+
+    const ownerRes = await invokeHttp(httpServer, 'GET', '/owner');
+    assert.equal(ownerRes.status, 200);
+    assert.ok(ownerRes.text.includes('Owner Email Sign-In'));
+    assert.ok(ownerRes.text.includes('claim_owner_access'));
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('SupabaseWaitlistStore falls back cleanly to local WaitlistStore when Supabase is unreachable', async () => {
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'jammie-sb-'));
+  const dbPath = path.join(tmpDir, 'waitlist.json');
+  const fallbackStore = new WaitlistStore(dbPath);
+  const sbStore = new SupabaseWaitlistStore({
+    supabaseUrl: 'http://127.0.0.1:9',
+    supabaseKey: 'test-key',
+    fallbackStore
+  });
+
+  try {
+    const res = await sbStore.register({
+      name: 'Maya',
+      email: 'maya@example.com',
+      deviceId: 'AXM-8888',
+      completedChallenge: true,
+      soloScore: 5
+    });
+    assert.equal(res.ok, true);
+    assert.equal(res.status, 201);
+    assert.ok(res.record.referralCode.startsWith('MAYA'));
+
+    const stats = await sbStore.getStats(res.record.referralCode);
+    assert.equal(stats.totalSignups, 1);
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });
   }

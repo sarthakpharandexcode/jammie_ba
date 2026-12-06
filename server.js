@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server } from 'socket.io';
 import { WaitlistStore } from './backend/waitlistStore.js';
+import { SupabaseWaitlistStore } from './backend/supabaseStore.js';
 import { MultiplayerRoomManager } from './backend/mpRooms.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -32,8 +33,13 @@ const MIME_TYPES = {
   '.json': 'application/json; charset=utf-8'
 };
 
-export function createAppServer({ waitlistPath = path.join(__dirname, 'data', 'waitlist.json') } = {}) {
-  const waitlistStore = new WaitlistStore(waitlistPath);
+export function createAppServer({ waitlistPath } = {}) {
+  const defaultLocalPath = path.join(__dirname, 'data', 'waitlist.json');
+  const localStore = new WaitlistStore(waitlistPath || defaultLocalPath);
+  const useLocalOnly = Boolean(waitlistPath) || process.env.USE_LOCAL_WAITLIST === '1';
+  const waitlistStore = useLocalOnly
+    ? localStore
+    : new SupabaseWaitlistStore({ fallbackStore: localStore });
   const roomManager = new MultiplayerRoomManager();
 
   function sendJson(res, status, body) {
@@ -99,9 +105,25 @@ export function createAppServer({ waitlistPath = path.join(__dirname, 'data', 'w
         return;
       }
 
+      if (reqUrl.pathname === '/api/runs' && req.method === 'POST') {
+        const body = await readJsonBody(req).catch(() => null);
+        if (!body) {
+          sendJson(res, 400, { error: 'Invalid JSON body' });
+          return;
+        }
+        if (typeof waitlistStore.logGameRun === 'function') {
+          const result = await waitlistStore.logGameRun(body);
+          sendJson(res, 201, result);
+        } else {
+          sendJson(res, 200, { ok: true, localOnly: true });
+        }
+        return;
+      }
+
       // Static file handler
       let relPath = decodeURIComponent(reqUrl.pathname);
       if (relPath === '/') relPath = '/index.html';
+      if (relPath === '/owner' || relPath === '/owner/') relPath = '/owner.html';
 
       const safePath = path.normalize(relPath).replace(/^(\.\.[/\\])+/, '');
       const fullPath = path.join(__dirname, safePath);
@@ -120,7 +142,11 @@ export function createAppServer({ waitlistPath = path.join(__dirname, 'data', 'w
 
       const ext = path.extname(fullPath).toLowerCase();
       const content = await fs.readFile(fullPath);
-      res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+      const headers = { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' };
+      if (ext === '.html') {
+        headers['Cache-Control'] = 'no-store';
+      }
+      res.writeHead(200, headers);
       res.end(content);
     } catch {
       res.writeHead(500);

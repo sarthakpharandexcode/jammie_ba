@@ -6,6 +6,8 @@
   <title>MARKETING MAYHEM — One Creator. Five Tasks. One Lifeline. | Jammie.AI</title>
   <meta name="description" content="A 15-second marketing survival arcade challenge by Team Axiom for Jammie.AI. Stop chasing tasks. Start growing brands." />
   <meta name="jammie-referral-api" content="/api/waitlist" />
+  <meta name="supabase-url" content="https://wbluqffycwfwenjmmjkf.supabase.co" />
+  <meta name="supabase-key" content="sb_publishable_lGBGvpSTZO45r5pH6kkcBw_khM7tdOI" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,500;0,9..40,700;1,9..40,500&family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -1746,6 +1748,7 @@
         <div class="intro-actions-stack stagger-4" style="display:flex; flex-direction:column; gap:10px; width:100%;">
           <button id="btn-lets-play" class="btn-primary" type="button" style="width:100%;">PLAY NOW</button>
           <button id="btn-intro-multiplayer" class="btn-charcoal" type="button" style="width:100%;">PLAY MULTIPLAYER</button>
+          <a href="/owner.html" style="align-self:center; margin-top:4px; font-size:12px; font-weight:700; color:rgba(26,23,22,0.58); text-decoration:underline;">Owner Portal</a>
         </div>
       </div>
     </section>
@@ -2193,6 +2196,53 @@
       const REFERRAL_API_URL =
         (window.JAMMIE_CONFIG && window.JAMMIE_CONFIG.referralApiUrl) ||
         (document.querySelector('meta[name="jammie-referral-api"]')?.getAttribute('content') || '').trim();
+      const SUPABASE_URL =
+        (document.querySelector('meta[name="supabase-url"]')?.getAttribute('content') || '').trim();
+      const SUPABASE_KEY =
+        (document.querySelector('meta[name="supabase-key"]')?.getAttribute('content') || '').trim();
+
+      let _sbClientPromise = null;
+      async function getBrowserSupabaseClient() {
+        if (!SUPABASE_URL || !SUPABASE_KEY) return null;
+        if (_sbClientPromise) return _sbClientPromise;
+        _sbClientPromise = import('./supabaseClient.js')
+          .then((m) => m.getSupabaseClient())
+          .catch(() => null);
+        return _sbClientPromise;
+      }
+
+      async function callPublicSupabaseRpc(fnName, payload) {
+        if (!SUPABASE_URL || !SUPABASE_KEY) {
+          throw new Error('Supabase not configured');
+        }
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${encodeURIComponent(fnName)}`, {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload || {})
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          throw new Error((data && (data.message || data.error)) || 'Supabase RPC failed');
+        }
+        return data;
+      }
+
+      function logGameRunToSupabase({ mode, roomCode = null, score = 0, catches = 0, mrr = 0, rank = null }) {
+        callPublicSupabaseRpc('log_game_run', {
+          p_mode: mode,
+          p_player_id: sessionIdentity.playerId,
+          p_player_name: (game.playerName || 'CREATOR').slice(0, 40),
+          p_brand_name: null,
+          p_room_code: roomCode,
+          p_score: Math.max(0, Math.round(score || 0)),
+          p_catches: Math.max(0, Math.round(catches || 0)),
+          p_mrr: Math.max(0, Math.round(mrr || 0)),
+          p_rank: rank
+        }).catch(() => {});
+      }
 
       function generateDeviceId() {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -3967,34 +4017,73 @@
         const cleanName = name.trim();
         const incomingRef = sessionIdentity.referredBy ? sanitizeRefCode(sessionIdentity.referredBy) : null;
 
-        // If a live verification backend is configured, use it as source of truth
-        if (REFERRAL_API_URL) {
-          const res = await fetch(REFERRAL_API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name: cleanName,
-              email: normalizedEmail,
-              referredBy: incomingRef,
-              deviceId: sessionIdentity.playerId,
-              completedChallenge: completedChallengeThisSession,
-              soloScore: game.soloCatches
-            })
-          });
-          if (!res.ok) {
-            throw new Error('Could not verify registration right now. Please try again.');
+        // 1. Try Node API (/api/waitlist -> Supabase) when served by server.js
+        if (REFERRAL_API_URL && typeof window !== 'undefined' && /^https?:$/i.test(window.location.protocol)) {
+          try {
+            const res = await fetch(REFERRAL_API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                name: cleanName,
+                email: normalizedEmail,
+                referredBy: incomingRef,
+                deviceId: sessionIdentity.playerId,
+                completedChallenge: completedChallengeThisSession,
+                soloScore: game.soloCatches
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              const userRecord = {
+                name: data.name || cleanName,
+                email: normalizedEmail,
+                referralCode: data.referralCode,
+                referredBy: data.referredBy || null,
+                verifiedCount: Number(data.verifiedCount || 0),
+                duplicateEmail: Boolean(data.duplicateEmail),
+                serverVerified: true
+              };
+              localStorage.setItem(STORAGE_KEYS.currentUser, JSON.stringify(userRecord));
+              return userRecord;
+            }
+          } catch (_) {
+            // Fall through to direct Supabase RPC
           }
-          const data = await res.json();
-          const userRecord = {
-            name: cleanName,
-            email: normalizedEmail,
-            referralCode: data.referralCode,
-            referredBy: data.referredBy || null,
-            verifiedCount: Number(data.verifiedCount || 0),
-            serverVerified: true
-          };
-          localStorage.setItem(STORAGE_KEYS.currentUser, JSON.stringify(userRecord));
-          return userRecord;
+        }
+
+        // 2. Direct Supabase Postgres RPC (works on any static host without server.js)
+        if (SUPABASE_URL && SUPABASE_KEY) {
+          try {
+            const rpcRes = await callPublicSupabaseRpc('register_waitlist_signup', {
+              p_name: cleanName,
+              p_email: normalizedEmail,
+              p_referred_by: incomingRef,
+              p_device_id: sessionIdentity.playerId,
+              p_completed_challenge: Boolean(completedChallengeThisSession),
+              p_solo_score: Number(game.soloCatches || 0)
+            });
+            if (rpcRes && rpcRes.ok && rpcRes.record) {
+              const data = rpcRes.record;
+              const userRecord = {
+                name: data.name || cleanName,
+                email: normalizedEmail,
+                referralCode: data.referralCode,
+                referredBy: data.referredBy || null,
+                verifiedCount: Number(data.verifiedCount || 0),
+                duplicateEmail: Boolean(data.duplicateEmail),
+                serverVerified: true
+              };
+              localStorage.setItem(STORAGE_KEYS.currentUser, JSON.stringify(userRecord));
+              return userRecord;
+            }
+            if (rpcRes && !rpcRes.ok && rpcRes.error) {
+              throw new Error(rpcRes.error);
+            }
+          } catch (err) {
+            if (err && /valid email|at least 2/i.test(err.message || '')) {
+              throw err;
+            }
+          }
         }
 
         // Local browser integrity engine (strictly enforces deduplication & self-referral guards)
@@ -4365,6 +4454,13 @@
           try { navigator.vibrate([25, 40, 55]); } catch (_) {}
         }
 
+        logGameRunToSupabase({
+          mode: 'solo',
+          score: game.soloCatches * 100,
+          catches: game.soloCatches,
+          mrr: game.soloCatches * 1200
+        });
+
         waitlistError.textContent = '';
         btnOpenWaitlist.style.display = 'inline-flex';
         waitlistForm.classList.remove('open');
@@ -4550,6 +4646,8 @@
           this.isHost = true;
           this.socket = null;
           this.useSocketIo = false;
+          this.sbChannel = null;
+          this.useSupabaseRealtime = false;
           this.bc = null;
           this.peer = null;
           this.conns = new Map();
@@ -4637,6 +4735,16 @@
           if (this.socket && this.socket.connected) {
             try { this.socket.emit('mp:leave'); } catch (_) {}
           }
+          if (this.sbChannel) {
+            const leftCode = this.roomCode;
+            const sb = this.sbChannel;
+            this.sbChannel = null;
+            this.useSupabaseRealtime = false;
+            try { sb.unsubscribe(); } catch (_) {}
+            if (leftCode) {
+              callPublicSupabaseRpc('leave_mp_room', { p_code: leftCode, p_player_id: this.localId }).catch(() => {});
+            }
+          }
           if (this.bc) {
             try { this.bc.close(); } catch (_) {}
             this.bc = null;
@@ -4718,6 +4826,66 @@
             return;
           }
 
+          // Supabase Realtime + Postgres Room Registry fallback (cross-device without Node server)
+          const sb = await getBrowserSupabaseClient();
+          if (sb && this.roomCode === targetCode) {
+            try {
+              const localPlayer = this.players.get(this.localId);
+              const rpcRes = this.isHost
+                ? await callPublicSupabaseRpc('create_mp_room', {
+                    p_player_id: this.localId,
+                    p_player_name: localPlayer?.name || 'CREATOR',
+                    p_requested_code: targetCode
+                  })
+                : await callPublicSupabaseRpc('join_mp_room', {
+                    p_code: targetCode,
+                    p_player_id: this.localId,
+                    p_player_name: localPlayer?.name || 'RIVAL'
+                  });
+
+              if (rpcRes && rpcRes.ok && rpcRes.room && this.roomCode === targetCode) {
+                if (this.isHost && rpcRes.room.code !== targetCode) {
+                  this.roomCode = rpcRes.room.code;
+                  const codeEl = document.getElementById('mp-display-code');
+                  if (codeEl) codeEl.textContent = rpcRes.room.code;
+                }
+                const ch = sb.channel(`jammie-mp-${this.roomCode}`, {
+                  config: { broadcast: { self: false } }
+                });
+                ch.on('broadcast', { event: 'mp' }, ({ payload }) => {
+                  if (payload && payload.sender !== this.localId) this._onMsg(payload);
+                });
+                await new Promise((resolve) => {
+                  ch.subscribe((status) => {
+                    if (status === 'SUBSCRIBED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                      resolve();
+                    }
+                  });
+                });
+                this.sbChannel = ch;
+                this.useSupabaseRealtime = true;
+                (rpcRes.room.players || []).forEach((p) => {
+                  this.players.set(p.id, {
+                    ...p,
+                    isYou: p.id === this.localId,
+                    isAI: false,
+                    isHost: p.id === rpcRes.room.hostId
+                  });
+                });
+                this.isHost = rpcRes.room.hostId === this.localId;
+                if (activeScreenName === 'mpLobby') renderMpLobbyRoster();
+                this._broadcast({ type: 'hello', player: this.players.get(this.localId) });
+                return;
+              } else if (!this.isHost && rpcRes && !rpcRes.ok) {
+                showToast((rpcRes.error || 'ROOM ERROR').toUpperCase());
+                const statusEl = document.getElementById('mp-join-status');
+                if (statusEl) statusEl.textContent = rpcRes.error || 'Unable to join room.';
+              }
+            } catch (_) {
+              // Fall through to BroadcastChannel / PeerJS
+            }
+          }
+
           // Static fallback (BroadcastChannel + PeerJS when opened without Node server)
           if (typeof BroadcastChannel !== 'undefined') {
             this.bc = new BroadcastChannel(`jammie_mayhem_room_${targetCode}`);
@@ -4767,6 +4935,11 @@
           if (this.useSocketIo && this.socket && this.socket.connected) {
             this.socket.emit('mp:msg', msg);
             return;
+          }
+          if (this.useSupabaseRealtime && this.sbChannel) {
+            try {
+              this.sbChannel.send({ type: 'broadcast', event: 'mp', payload: msg });
+            } catch (_) {}
           }
           if (this.bc) {
             try { this.bc.postMessage(msg); } catch (_) {}
@@ -5114,6 +5287,12 @@
         game.jammie.active = false;
         if (mpSync.useSocketIo && mpSync.socket && mpSync.socket.connected && mpSync.isHost) {
           mpSync.socket.emit('mp:finish', { code: mpSync.roomCode });
+        } else if (mpSync.useSupabaseRealtime && mpSync.isHost && mpSync.roomCode) {
+          callPublicSupabaseRpc('update_mp_room_status', {
+            p_code: mpSync.roomCode,
+            p_requester_id: mpSync.localId,
+            p_status: 'LOBBY'
+          }).catch(() => {});
         }
         sfx.victoryFanfare();
         spawnVictoryConfetti();
@@ -5121,6 +5300,15 @@
         const sorted = [...game.mp.rivals].sort((a, b) => b.catches - a.catches || b.score - a.score);
         const myRank = sorted.findIndex((r) => r.isYou) + 1;
         game.mp.lastRank = myRank || 1;
+
+        logGameRunToSupabase({
+          mode: 'multiplayer',
+          roomCode: mpSync.roomCode || null,
+          score: game.mp.score,
+          catches: game.mp.catches,
+          mrr: game.mp.score * 10,
+          rank: game.mp.lastRank
+        });
 
         document.getElementById('mp-res-rank-tag').textContent = `#${game.mp.lastRank} OF ${sorted.length}`;
         document.getElementById('mp-res-stats-tag').textContent = `${game.mp.catches} JAMS COLLECTED`;
