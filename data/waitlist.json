@@ -9,12 +9,27 @@
       "completedChallenge": true,
       "soloScore": 1,
       "createdAt": "2026-12-06T05:42:18.811Z"
+    },
+    "pharandesartha10@gmail.com": {
+      "name": "SARTHAK",
+      "email": "pharandesartha10@gmail.com",
+      "referralCode": "SARTH405",
+      "referredBy": null,
+      "deviceId": "AXM-YRMU",
+      "completedChallenge": true,
+      "soloScore": 0,
+      "createdAt": "2026-12-06T08:28:58.910Z"
     }
   },
   "referrers": {
     "KSHIT669": {
       "ownerEmail": "kshitij24102007@gmail.com",
       "ownerDeviceId": "AXM-JGGY",
+      "referredEmails": []
+    },
+    "SARTH405": {
+      "ownerEmail": "pharandesartha10@gmail.com",
+      "ownerDeviceId": "AXM-YRMU",
       "referredEmails": []
     }
   }
